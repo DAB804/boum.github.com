@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Cotisations Boum 2026</title>
+
+<style>
+body { font-family: Arial; padding: 20px;color:black; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+button { padding: 5px 10px; cursor: pointer; background-color: #0be112;}
+.paye { background-color: #0be112; color: white; }
+.nonpaye { background-color: #f44336; color: white; }
+input { width: 100px; }
+</style>
+
+</head>
+
+<body>
+
+<h2>Gestion Cotisations Boum 2026</h2>
+<table id="table">
+<thead>
+<tr>
+<th>Nom</th>
+<th>Jan</th><th>Fév</th><th>Mar</th><th>Avr</th>
+<th>Mai</th><th>Juin</th><th>Juil</th><th>Août</th>
+<th>Sep</th><th>Oct</th><th>Nov</th><th>Déc</th>
+<th>Total</th>
+<th>Reste a Payer</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<h3>💸 DéPENSES TOTAL</h3>
+<input type="number" id="depenseInput" placeholder="Je Dépense">
+<button onclick="ajouterDepense() ">Ajouter</button>
+
+<p>Total dépenses : <span id="totalDepense">0</span> FCFA</p>
+
+<h3>📊 Résumé</h3>
+<p>Total cotisations : <span id="totalCotisations">0</span> FCFA</p>
+<p>TOTAL  restant : <span id="solde">0</span> FCFA</p>
+
+<script>
+
+// ✅ Charger les données sauvegardées
+let data = JSON.parse(localStorage.getItem("data")) || {};
+let depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+
+// ✅ Liste des membres
+const membres = [
+"Moussa Thiongane","Djibi Thiongane","Djibi Dabo","Djibi Fadé","Ousmane Dabo",
+"Abdoulaye Ndianor","Abdoulaye Ndao","Mohamed Lamin Barry","Abou Barry","Samba Konté",
+"Abdoulaye Diallo","Mamoudou Konté","Mamadou Dembélé","Djibi Sow","Bocar Fadé",
+"Ousmane Barry","Mahmadou Ndianor","Alassane Ndianor","Alassane Ndao","Adama Mangane"
+];
+
+// ✅ Initialiser si vide
+membres.forEach(nom => {
+if (!data[nom]) {
+data[nom] = Array(12).fill(0);
+}
+});
+
+const tbody = document.querySelector("#table tbody");
+
+// ✅ Affichage
+function render() {
+tbody.innerHTML = "";
+let totalGlobal = 0;
+
+membres.forEach(nom => {
+let tr = document.createElement("tr");
+
+let tdNom = document.createElement("td");
+tdNom.innerText = nom;
+tr.appendChild(tdNom);
+
+data[nom].forEach((val, index) => {
+let td = document.createElement("td");
+let btn = document.createElement("button");
+
+btn.innerText = val === 0 ? "0" : val;
+btn.className = val > 0 ? "paye" : "nonpaye";
+
+btn.onclick = () => {
+data[nom][index] = data[nom][index] === 0 ? 500 : 0;
+render();
+};
+
+td.appendChild(btn);
+tr.appendChild(td);
+});
+
+let total = data[nom].reduce((a,b)=>a+b,0);
+totalGlobal += total;
+
+let du = (12 * 500) - total;
+
+let tdTotal = document.createElement("td");
+tdTotal.innerText = total;
+tr.appendChild(tdTotal);
+
+let tdDu = document.createElement("td");
+tdDu.innerText = du;
+tr.appendChild(tdDu);
+
+tbody.appendChild(tr);
+});
+
+let totalDepense = depenses.reduce((a,b)=>a+b,0);
+let solde = totalGlobal - totalDepense;
+
+document.getElementById("totalCotisations").innerText = totalGlobal;
+document.getElementById("totalDepense").innerText = totalDepense;
+document.getElementById("solde").innerText = solde;
+
+// ✅ Sauvegarde automatique
+localStorage.setItem("data", JSON.stringify(data));
+localStorage.setItem("depenses", JSON.stringify(depenses));
+}
+
+// ✅ Ajouter une dépense
+function ajouterDepense() {
+let val = parseInt(document.getElementById("depenseInput").value);
+
+if (!val || val <= 0) return;
+
+depenses.push(val);
+document.getElementById("depenseInput").value = "";
+
+render();
+}
+
+// ✅ Lancer
+render();
+
+</script>
+
+</body>
+</html>
